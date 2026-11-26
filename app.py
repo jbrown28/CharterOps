@@ -25,7 +25,6 @@ def serialize(value):
         return value.isoformat()
     return value
 
-
 def load_legs(cursor, where_clause="", params=()):
     cursor.execute(f"""
         SELECT
@@ -35,24 +34,31 @@ def load_legs(cursor, where_clause="", params=()):
             DA.ICAO_CODE AS DESTINATION,
             F.DEPARTURE_DATETIME,
             F.ARRIVAL_DATETIME,
-            F.AIRCRAFT_TYPE,
-            F.SEAT_CAPACITY,
-            (SELECT COUNT(*) FROM dbo.BOOKING B WHERE B.FLIGHT_ID = F.FLIGHT_ID) AS BOOKED
+            A.AIRCRAFT_TYPE,
+            A.SEAT_CAPACITY,
+            (SELECT COUNT(*)
+             FROM dbo.BOOKING B
+             WHERE B.FLIGHT_ID = F.FLIGHT_ID) AS BOOKED
         FROM dbo.FLIGHT F
-        INNER JOIN dbo.AIRPORT OA ON F.ORIGIN_AIRPORT_ID = OA.AIRPORT_ID
-        INNER JOIN dbo.AIRPORT DA ON F.DESTINATION_AIRPORT_ID = DA.AIRPORT_ID
+        INNER JOIN dbo.AIRPORT OA
+            ON F.ORIGIN_AIRPORT_ID = OA.AIRPORT_ID
+        INNER JOIN dbo.AIRPORT DA
+            ON F.DESTINATION_AIRPORT_ID = DA.AIRPORT_ID
+        INNER JOIN dbo.AIRCRAFT A
+            ON F.AIRCRAFT_ID = A.AIRCRAFT_ID
         {where_clause}
         ORDER BY F.DEPARTURE_DATETIME;
     """, *params)
 
     columns = [column[0] for column in cursor.description]
     legs = []
+
     for row in cursor.fetchall():
         leg = dict(zip(columns, row))
         leg["SEATS_LEFT"] = leg["SEAT_CAPACITY"] - leg["BOOKED"]
         legs.append(leg)
-    return legs
 
+    return legs
 
 def public_leg(leg):
     return {
@@ -104,6 +110,7 @@ def get_airports():
             connection.close()
 
 
+
 @app.route("/api/flights")
 def get_flights():
     connection = None
@@ -120,13 +127,15 @@ def get_flights():
                 DA.ICAO_CODE AS DESTINATION,
                 F.DEPARTURE_DATETIME,
                 F.ARRIVAL_DATETIME,
-                F.AIRCRAFT_TAIL_NUMBER AS TAIL_NUMBER,
-                F.AIRCRAFT_TYPE
+                A.TAIL_NUMBER,
+                A.AIRCRAFT_TYPE
             FROM dbo.FLIGHT F
             INNER JOIN dbo.AIRPORT OA
                 ON F.ORIGIN_AIRPORT_ID = OA.AIRPORT_ID
             INNER JOIN dbo.AIRPORT DA
                 ON F.DESTINATION_AIRPORT_ID = DA.AIRPORT_ID
+            INNER JOIN dbo.AIRCRAFT A
+                ON F.AIRCRAFT_ID = A.AIRCRAFT_ID
             ORDER BY F.DEPARTURE_DATETIME;
         """)
 
@@ -152,6 +161,7 @@ def get_flights():
     finally:
         if connection is not None:
             connection.close()
+
 
 
 @app.route("/api/search")
@@ -214,7 +224,13 @@ def get_seats(flight_id):
         connection = get_connection()
         cursor = connection.cursor()
 
-        cursor.execute("SELECT SEAT_CAPACITY FROM dbo.FLIGHT WHERE FLIGHT_ID = ?", flight_id)
+        cursor.execute("""
+            SELECT A.SEAT_CAPACITY
+            FROM dbo.FLIGHT F
+            INNER JOIN dbo.AIRCRAFT A
+            ON F.AIRCRAFT_ID = A.AIRCRAFT_ID
+            WHERE F.FLIGHT_ID = ?
+            """, flight_id)
         row = cursor.fetchone()
         if row is None:
             return jsonify({"error": "Flight not found"}), 404
