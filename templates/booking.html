@@ -1,0 +1,569 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta
+        name="description"
+        content="Search charter flights and make passenger reservations."
+    >
+    <title>Passenger Booking | CharterOps</title>
+    <link
+        rel="stylesheet"
+        href="{{ url_for('static', filename='css/dashboard.css') }}"
+    >
+</head>
+<body>
+    <div class="app-layout">
+        <aside class="sidebar">
+            <div class="brand">
+                <div class="brand-icon">C</div>
+                <div>
+                    <h1>CharterOps</h1>
+                    <span>Flight Management</span>
+                </div>
+            </div>
+
+            <nav class="navigation">
+                <span class="nav-heading">WORKSPACE</span>
+
+                <a href="/" class="nav-link">
+                    <span class="nav-icon">▦</span>
+                    Dashboard
+                </a>
+
+                <span class="nav-heading">MANAGEMENT</span>
+
+                <a href="/flights" class="nav-link">
+                    <span class="nav-icon">✈</span>
+                    Flights
+                </a>
+                <a href="/airports" class="nav-link">
+                    <span class="nav-icon">⌖</span>
+                    Airports
+                </a>
+                <a href="/aircraft" class="nav-link">
+                    <span class="nav-icon">▤</span>
+                    Aircraft
+                </a>
+                <a href="/passengers" class="nav-link">
+                    <span class="nav-icon">♙</span>
+                    Passengers
+                </a>
+                <a href="/crew" class="nav-link">
+                    <span class="nav-icon">♧</span>
+                    Crew
+                </a>
+                <a href="/bookings" class="nav-link">
+                    <span class="nav-icon">▣</span>
+                    Bookings
+                </a>
+                <a href="/assignments" class="nav-link">
+                    <span class="nav-icon">☷</span>
+                    Assignments
+                </a>
+
+                <span class="nav-heading">OPERATIONS</span>
+
+                <a href="/booking" class="nav-link active">
+                    <span class="nav-icon">＋</span>
+                    Passenger Booking
+                </a>
+            </nav>
+
+            <div class="sidebar-footer">
+                <span class="status-indicator"></span>
+                System Online
+            </div>
+        </aside>
+
+        <main class="main-content">
+            <header class="topbar">
+                <div>
+                    <span class="breadcrumb">
+                        Operations / Passenger Booking
+                    </span>
+                    <h2>Passenger Booking</h2>
+                </div>
+
+                <a href="/bookings" class="primary-button">
+                    View Bookings
+                </a>
+            </header>
+
+            <section class="welcome-section">
+                <div>
+                    <h3>Book Your Next Flight</h3>
+                    <p>
+                        Search available charter flights, choose your
+                        seats, and complete your passenger reservation.
+                    </p>
+                </div>
+                <div class="welcome-icon">✈</div>
+            </section>
+
+
+<section class="booking-section" id="booking">
+    <div class="section-heading">
+        <div>
+            <h3>Find a Flight</h3>
+            <p>Select your departure and destination airports.</p>
+        </div>
+    </div>
+
+    <div class="booking-panel">
+        <form id="searchForm" class="booking-form">
+            <div class="form-group">
+                <label for="origin">Departure Airport</label>
+                <select id="origin" name="origin" required>
+                    <option value="">Loading airports...</option>
+                </select>
+            </div>
+
+            <div class="form-group">
+                <label for="destination">Destination Airport</label>
+                <select id="destination" name="destination" required>
+                    <option value="">Loading airports...</option>
+                </select>
+            </div>
+
+            <div class="form-actions">
+                <button type="submit" class="primary-button">
+                    Search Flights
+                </button>
+            </div>
+        </form>
+    </div>
+
+    <div class="search-results-section">
+        <div class="section-heading">
+            <div>
+                <h3>Available Flights</h3>
+                <p>Direct flights and connecting itineraries.</p>
+            </div>
+        </div>
+
+        <div id="searchResults" aria-live="polite">
+            <div class="booking-empty-state">
+                Select your airports and search to view available flights.
+            </div>
+        </div>
+    </div>
+
+    <div id="seatArea"></div>
+
+
+<div class="booking-panel passenger-panel" id="passengerPanel">
+    <div class="section-heading">
+        <div>
+            <h3>Complete Your Booking</h3>
+            <p>Enter the passenger information for this reservation.</p>
+        </div>
+    </div>
+
+    <form id="bookingForm" class="booking-form">
+        <div class="form-grid">
+            <div class="form-group">
+                <label for="first_name">First Name</label>
+                <input
+                    type="text"
+                    id="first_name"
+                    name="first_name"
+                    maxlength="50"
+                    autocomplete="given-name"
+                    required
+                >
+            </div>
+
+            <div class="form-group">
+                <label for="last_name">Last Name</label>
+                <input
+                    type="text"
+                    id="last_name"
+                    name="last_name"
+                    maxlength="50"
+                    autocomplete="family-name"
+                    required
+                >
+            </div>
+
+            <div class="form-group">
+                <label for="email">Email Address</label>
+                <input
+                    type="email"
+                    id="email"
+                    name="email"
+                    maxlength="100"
+                    autocomplete="email"
+                    required
+                >
+            </div>
+
+            <div class="form-group">
+                <label for="phone">Phone Number</label>
+                <input
+                    type="tel"
+                    id="phone"
+                    name="phone"
+                    maxlength="20"
+                    autocomplete="tel"
+                >
+                <span class="field-hint">Optional</span>
+            </div>
+        </div>
+
+        <div class="form-actions">
+            <button type="submit" class="primary-button">
+                Complete Booking
+            </button>
+        </div>
+    </form>
+</div>
+
+
+    <div id="result" role="status" aria-live="polite"></div>
+</section>
+
+
+            <footer class="page-footer">
+                <span>CharterOps Flight Management</span>
+                <span>Passenger Booking</span>
+            </footer>
+        </main>
+    </div>
+</body>
+
+<script>
+    const originSelect = document.getElementById("origin");
+    const destinationSelect = document.getElementById("destination");
+    const searchForm = document.getElementById("searchForm");
+    const bookingForm = document.getElementById("bookingForm");
+    const bookBtn = bookingForm.querySelector('button[type="submit"]');
+
+    const searchResults = document.getElementById("searchResults");
+    const seatArea = document.getElementById("seatArea");
+    const result = document.getElementById("result");
+
+    let selectedLegs = null;
+    let seatSelects = [];
+
+    function showMessage(element, message, type = "") {
+        element.textContent = message;
+        element.className = type;
+    }
+
+    async function readResponse(response) {
+        try {
+            return await response.json();
+        } catch {
+            return {};
+        }
+    }
+
+    function formatTime(value) {
+        const date = new Date(value);
+
+        if (Number.isNaN(date.getTime())) {
+            return "Time unavailable";
+        }
+
+        return date.toLocaleString("en-US", {
+            dateStyle: "medium",
+            timeStyle: "short"
+        });
+    }
+
+    function describeLeg(leg) {
+        return `${leg.FLIGHT_NUMBER}: ${leg.ORIGIN} to ${leg.DESTINATION}, ` +
+            `departs ${formatTime(leg.DEPARTURE_DATETIME)}, ` +
+            `arrives ${formatTime(leg.ARRIVAL_DATETIME)} ` +
+            `(${leg.SEATS_LEFT} seats left)`;
+    }
+
+    function clearSelection() {
+        selectedLegs = null;
+        seatSelects = [];
+        seatArea.replaceChildren();
+
+        document.querySelectorAll(".option").forEach((element) => {
+            element.classList.remove("selected");
+        });
+    }
+
+    async function loadAirports() {
+        searchForm.querySelector('button[type="submit"]').disabled = true;
+
+        try {
+            const response = await fetch("/api/airports");
+            const airports = await readResponse(response);
+
+            if (!response.ok || !Array.isArray(airports)) {
+                throw new Error(
+                    airports.error || "Could not load airports."
+                );
+            }
+
+            if (airports.length < 2) {
+                throw new Error("At least two airports are required.");
+            }
+
+            for (const select of [originSelect, destinationSelect]) {
+                select.replaceChildren();
+
+                for (const airport of airports) {
+                    const option = document.createElement("option");
+                    option.value = airport.ICAO_CODE;
+                    option.textContent =
+                        `${airport.CITY} (${airport.ICAO_CODE})`;
+
+                    select.appendChild(option);
+                }
+            }
+
+            destinationSelect.selectedIndex = 1;
+
+            searchForm.querySelector('button[type="submit"]').disabled = false;
+
+            showMessage(searchResults, "");
+        } catch (error) {
+            showMessage(
+                searchResults,
+                error.message || "Unable to load airports.",
+                "bad"
+            );
+        }
+    }
+
+    async function searchFlights() {
+        const searchBtn = searchForm.querySelector(
+            'button[type="submit"]'
+        );
+
+        searchBtn.disabled = true;
+
+        searchResults.replaceChildren();
+        clearSelection();
+        showMessage(searchResults, "Searching for flights...");
+
+        try {
+            const origin = originSelect.value;
+            const destination = destinationSelect.value;
+
+            const params = new URLSearchParams({
+                origin,
+                destination
+            });
+
+            const response = await fetch(`/api/search?${params}`);
+            const data = await readResponse(response);
+
+            if (!response.ok) {
+                throw new Error(data.error || "Search failed.");
+            }
+
+            if (
+                !Array.isArray(data.direct) ||
+                !Array.isArray(data.connections)
+            ) {
+                throw new Error("The server returned an invalid response.");
+            }
+
+            if (
+                data.direct.length === 0 &&
+                data.connections.length === 0
+            ) {
+                showMessage(
+                    searchResults,
+                    "No flights with open seats for that route."
+                );
+                return;
+            }
+
+            showMessage(searchResults, "");
+
+            for (const leg of data.direct) {
+                addOption([leg], "Direct flight");
+            }
+
+            for (const connection of data.connections) {
+                addOption(
+                    connection.legs,
+                    `Connection, ${connection.layover_minutes} minute layover`
+                );
+            }
+        } catch (error) {
+            showMessage(
+                searchResults,
+                error.message || "Unable to search for flights.",
+                "bad"
+            );
+        } finally {
+            searchBtn.disabled = false;
+        }
+    }
+
+    function addOption(legs, label) {
+        const box = document.createElement("div");
+        box.className = "option";
+
+        const title = document.createElement("div");
+        title.textContent = label;
+        box.appendChild(title);
+
+        for (const leg of legs) {
+            const line = document.createElement("div");
+            line.className = "meta";
+            line.textContent = describeLeg(leg);
+            box.appendChild(line);
+        }
+
+        const button = document.createElement("button");
+        button.type = "button";
+        button.textContent = "Select";
+
+        button.addEventListener("click", () => {
+            selectItinerary(legs, box);
+        });
+
+        box.appendChild(button);
+        searchResults.appendChild(box);
+    }
+
+    async function selectItinerary(legs, box) {
+        clearSelection();
+        showMessage(result, "");
+
+        try {
+            const newSelects = [];
+
+            for (const leg of legs) {
+                const response = await fetch(
+                    `/api/flights/${leg.FLIGHT_ID}/seats`
+                );
+
+                const data = await readResponse(response);
+
+                if (!response.ok) {
+                    throw new Error(
+                        data.error || "Unable to retrieve available seats."
+                    );
+                }
+
+                if (
+                    !Array.isArray(data.available) ||
+                    data.available.length === 0
+                ) {
+                    throw new Error(
+                        `No available seats remain on ${leg.FLIGHT_NUMBER}.`
+                    );
+                }
+
+                const label = document.createElement("label");
+                const select = document.createElement("select");
+
+                select.id = `seat-${leg.FLIGHT_ID}`;
+                select.required = true;
+
+                label.htmlFor = select.id;
+                label.textContent = `Seat on ${leg.FLIGHT_NUMBER} `;
+
+                for (const seat of data.available) {
+                    const option = document.createElement("option");
+                    option.value = seat;
+                    option.textContent = seat;
+                    select.appendChild(option);
+                }
+
+                label.appendChild(select);
+                seatArea.appendChild(label);
+
+                newSelects.push(select);
+            }
+
+            selectedLegs = legs;
+            seatSelects = newSelects;
+            box.classList.add("selected");
+        } catch (error) {
+            clearSelection();
+
+            showMessage(
+                result,
+                error.message || "Unable to select this itinerary.",
+                "bad"
+            );
+        }
+    }
+
+    searchForm.addEventListener("submit", (event) => {
+        event.preventDefault();
+        searchFlights();
+    });
+
+    bookingForm.addEventListener("submit", async (event) => {
+        event.preventDefault();
+
+        if (!selectedLegs || seatSelects.length !== selectedLegs.length) {
+            showMessage(
+                result,
+                "Search and select a flight before booking.",
+                "bad"
+            );
+            return;
+        }
+
+        bookBtn.disabled = true;
+
+        const payload = {
+            first_name: document.getElementById("first_name").value.trim(),
+            last_name: document.getElementById("last_name").value.trim(),
+            email: document.getElementById("email").value.trim(),
+            phone: document.getElementById("phone").value.trim(),
+
+            legs: selectedLegs.map((leg, index) => ({
+                flight_id: leg.FLIGHT_ID,
+                seat_number: seatSelects[index].value
+            }))
+        };
+
+        showMessage(result, "Submitting your booking...");
+
+        try {
+            const response = await fetch("/api/itineraries", {
+                method: "POST",
+                headers: {
+                    "Content-Type": "application/json"
+                },
+                body: JSON.stringify(payload)
+            });
+
+            const data = await readResponse(response);
+
+            if (!response.ok) {
+                throw new Error(data.error || "Booking failed.");
+            }
+
+            showMessage(
+                result,
+                `${data.message} (passenger ID ${data.passenger_id}, ` +
+                `${data.legs_booked} flight(s))`,
+                "ok"
+            );
+
+            bookingForm.reset();
+            await searchFlights();
+        } catch (error) {
+            showMessage(
+                result,
+                error.message || "Unable to complete your booking.",
+                "bad"
+            );
+        } finally {
+            bookBtn.disabled = false;
+        }
+    });
+
+    loadAirports();
+</script>
+</body>
+</html>
+</html>

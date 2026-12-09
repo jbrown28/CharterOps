@@ -1,0 +1,235 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="Manage airports in CharterOps">
+    <title>Airports | CharterOps</title>
+    <link
+        rel="stylesheet"
+        href="{{ url_for('static', filename='css/dashboard.css') }}"
+    >
+</head>
+<body>
+    <div class="app-layout">
+
+        <aside class="sidebar">
+            <div class="brand">
+                <div class="brand-icon">C</div>
+                <div>
+                    <h1>CharterOps</h1>
+                    <span>Flight Management</span>
+                </div>
+            </div>
+
+            <nav class="navigation">
+                <span class="nav-heading">WORKSPACE</span>
+
+                <a href="/" class="nav-link">
+                    <span class="nav-icon">▦</span>
+                    Dashboard
+                </a>
+
+                <span class="nav-heading">MANAGEMENT</span>
+
+                <a href="/flights" class="nav-link">
+                    <span class="nav-icon">✈</span>
+                    Flights
+                </a>
+                <a href="/airports" class="nav-link active">
+                    <span class="nav-icon">⌖</span>
+                    Airports
+                </a>
+                <a href="/aircraft" class="nav-link">
+                    <span class="nav-icon">▤</span>
+                    Aircraft
+                </a>
+                <a href="/passengers" class="nav-link">
+                    <span class="nav-icon">♙</span>
+                    Passengers
+                </a>
+                <a href="/crew" class="nav-link">
+                    <span class="nav-icon">♧</span>
+                    Crew
+                </a>
+                <a href="/bookings" class="nav-link">
+                    <span class="nav-icon">▣</span>
+                    Bookings
+                </a>
+                <a href="/assignments" class="nav-link">
+                    <span class="nav-icon">☷</span>
+                    Assignments
+                </a>
+
+                <span class="nav-heading">OPERATIONS</span>
+
+                <a href="/booking" class="nav-link">
+                    <span class="nav-icon">＋</span>
+                    Passenger Booking
+                </a>
+            </nav>
+
+            <div class="sidebar-footer">
+                <span class="status-indicator"></span>
+                System Online
+            </div>
+        </aside>
+
+        <main class="main-content">
+            <header class="topbar">
+                <div>
+                    <span class="breadcrumb">Workspace / Management / Airports</span>
+                    <h2>Airport Management</h2>
+                </div>
+            </header>
+
+            <section class="welcome-section">
+                <div>
+                    <h3>Airport Directory</h3>
+                    <p>
+                        View and search the airports registered
+                        in your flight network.
+                    </p>
+                </div>
+                <div class="welcome-icon">⌖</div>
+            </section>
+
+            <section class="schedule-section">
+                <div class="section-heading">
+                    <div>
+                        <h3>Registered Airports</h3>
+                        <p id="airport-count">Loading airport records...</p>
+                    </div>
+                </div>
+
+                <div class="airport-search">
+                    <input
+                        type="search"
+                        id="airport-search"
+                        placeholder="Search by airport, code, city, or country..."
+                        aria-label="Search airports"
+                    >
+                </div>
+
+                <div class="table-container">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>ICAO</th>
+                                <th>IATA</th>
+                                <th>Airport Name</th>
+                                <th>City</th>
+                                <th>Country</th>
+                                <th>Latitude</th>
+                                <th>Longitude</th>
+                            </tr>
+                        </thead>
+                        <tbody id="airport-table">
+                            <tr>
+                                <td colspan="7" class="empty-state">
+                                    Loading airport records...
+                                </td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </section>
+
+            <footer class="page-footer">
+                <span>CharterOps Flight Management System</span>
+                <span>Airport Directory</span>
+            </footer>
+        </main>
+    </div>
+
+    <script>
+        const airportTable = document.getElementById("airport-table");
+        const airportCount = document.getElementById("airport-count");
+        const airportSearch = document.getElementById("airport-search");
+
+        let airports = [];
+
+        function renderAirports(records) {
+            airportTable.replaceChildren();
+
+            airportCount.textContent =
+                `${records.length} airport record${records.length === 1 ? "" : "s"}`;
+
+            if (records.length === 0) {
+                const row = document.createElement("tr");
+                const cell = document.createElement("td");
+
+                cell.colSpan = 7;
+                cell.className = "empty-state";
+                cell.textContent = "No matching airports found.";
+
+                row.appendChild(cell);
+                airportTable.appendChild(row);
+                return;
+            }
+
+            records.forEach((airport) => {
+                const row = document.createElement("tr");
+
+                const values = [
+                    airport.ICAO_CODE,
+                    airport.IATA_CODE,
+                    airport.NAME,
+                    airport.CITY,
+                    airport.COUNTRY,
+                    airport.LATITUDE,
+                    airport.LONGITUDE
+                ];
+
+                values.forEach((value) => {
+                    const cell = document.createElement("td");
+                    cell.textContent = value ?? "—";
+                    row.appendChild(cell);
+                });
+
+                airportTable.appendChild(row);
+            });
+        }
+
+        async function loadAirports() {
+            try {
+                const response = await fetch("/api/airports");
+
+                if (!response.ok) {
+                    throw new Error("Unable to retrieve airport records.");
+                }
+
+                airports = await response.json();
+                renderAirports(airports);
+
+            } catch (error) {
+                airportCount.textContent = "Unable to load airport records.";
+
+                const row = document.createElement("tr");
+                const cell = document.createElement("td");
+
+                cell.colSpan = 7;
+                cell.className = "empty-state";
+                cell.textContent = error.message;
+
+                row.appendChild(cell);
+                airportTable.replaceChildren(row);
+            }
+        }
+
+        airportSearch.addEventListener("input", () => {
+            const searchTerm = airportSearch.value.toLowerCase().trim();
+
+            const filteredAirports = airports.filter((airport) => {
+                return Object.values(airport).some((value) =>
+                    String(value ?? "").toLowerCase().includes(searchTerm)
+                );
+            });
+
+            renderAirports(filteredAirports);
+        });
+
+        loadAirports();
+    </script>
+</body>
+</html>

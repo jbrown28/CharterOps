@@ -1,0 +1,238 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="Manage crew members in CharterOps">
+    <title>Crew | CharterOps</title>
+    <link
+        rel="stylesheet"
+        href="{{ url_for('static', filename='css/dashboard.css') }}"
+    >
+</head>
+<body>
+    <div class="app-layout">
+
+        <aside class="sidebar">
+            <div class="brand">
+                <div class="brand-icon">C</div>
+                <div>
+                    <h1>CharterOps</h1>
+                    <span>Flight Management</span>
+                </div>
+            </div>
+
+            <nav class="navigation">
+                <span class="nav-heading">WORKSPACE</span>
+
+                <a href="/" class="nav-link">
+                    <span class="nav-icon">▦</span>
+                    Dashboard
+                </a>
+
+                <span class="nav-heading">MANAGEMENT</span>
+
+                <a href="/flights" class="nav-link">
+                    <span class="nav-icon">✈</span>
+                    Flights
+                </a>
+                <a href="/airports" class="nav-link">
+                    <span class="nav-icon">⌖</span>
+                    Airports
+                </a>
+                <a href="/aircraft" class="nav-link">
+                    <span class="nav-icon">▤</span>
+                    Aircraft
+                </a>
+                <a href="/passengers" class="nav-link">
+                    <span class="nav-icon">♙</span>
+                    Passengers
+                </a>
+                <a href="/crew" class="nav-link active">
+                    <span class="nav-icon">♧</span>
+                    Crew
+                </a>
+                <a href="/bookings" class="nav-link">
+                    <span class="nav-icon">▣</span>
+                    Bookings
+                </a>
+                <a href="/assignments" class="nav-link">
+                    <span class="nav-icon">☷</span>
+                    Assignments
+                </a>
+
+                <span class="nav-heading">OPERATIONS</span>
+
+                <a href="/booking" class="nav-link">
+                    <span class="nav-icon">＋</span>
+                    Passenger Booking
+                </a>
+            </nav>
+
+            <div class="sidebar-footer">
+                <span class="status-indicator"></span>
+                System Online
+            </div>
+        </aside>
+
+        <main class="main-content">
+            <header class="topbar">
+                <div>
+                    <span class="breadcrumb">
+                        Workspace / Management / Crew
+                    </span>
+                    <h2>Crew Management</h2>
+                </div>
+            </header>
+
+            <section class="welcome-section">
+                <div>
+                    <h3>Crew Directory</h3>
+                    <p>
+                        View and search crew members registered
+                        in your CharterOps system.
+                    </p>
+                </div>
+                <div class="welcome-icon">♧</div>
+            </section>
+
+            <section class="schedule-section">
+                <div class="section-heading">
+                    <div>
+                        <h3>Registered Crew Members</h3>
+                        <p id="crew-count">
+                            Loading crew records...
+                        </p>
+                    </div>
+                </div>
+
+                <div class="airport-search">
+                    <input
+                        type="search"
+                        id="crew-search"
+                        placeholder="Search by name, license number, or role..."
+                        aria-label="Search crew members"
+                    >
+                </div>
+
+                <div class="table-container">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>Crew ID</th>
+                                <th>First Name</th>
+                                <th>Last Name</th>
+                                <th>License Number</th>
+                                <th>Crew Role</th>
+                            </tr>
+                        </thead>
+                        <tbody id="crew-table">
+                            <tr>
+                                <td colspan="5" class="empty-state">
+                                    Loading crew records...
+                                </td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </section>
+
+            <footer class="page-footer">
+                <span>CharterOps Flight Management System</span>
+                <span>Crew Directory</span>
+            </footer>
+        </main>
+    </div>
+
+    <script>
+        const crewTable = document.getElementById("crew-table");
+        const crewCount = document.getElementById("crew-count");
+        const crewSearch = document.getElementById("crew-search");
+
+        let crewRecords = [];
+
+        function renderCrew(records) {
+            crewTable.replaceChildren();
+
+            crewCount.textContent =
+                `${records.length} crew member${records.length === 1 ? "" : "s"}`;
+
+            if (records.length === 0) {
+                const row = document.createElement("tr");
+                const cell = document.createElement("td");
+
+                cell.colSpan = 5;
+                cell.className = "empty-state";
+                cell.textContent = "No matching crew members found.";
+
+                row.appendChild(cell);
+                crewTable.appendChild(row);
+                return;
+            }
+
+            records.forEach((member) => {
+                const row = document.createElement("tr");
+
+                const values = [
+                    member.CREW_ID,
+                    member.FIRST_NAME,
+                    member.LAST_NAME,
+                    member.LICENSE_NUMBER,
+                    member.CREW_ROLE
+                ];
+
+                values.forEach((value) => {
+                    const cell = document.createElement("td");
+                    cell.textContent = value ?? "—";
+                    row.appendChild(cell);
+                });
+
+                crewTable.appendChild(row);
+            });
+        }
+
+        async function loadCrew() {
+            try {
+                const response = await fetch("/api/crew");
+
+                if (!response.ok) {
+                    throw new Error("Unable to retrieve crew records.");
+                }
+
+                crewRecords = await response.json();
+                renderCrew(crewRecords);
+
+            } catch (error) {
+                crewCount.textContent = "Unable to load crew records.";
+
+                const row = document.createElement("tr");
+                const cell = document.createElement("td");
+
+                cell.colSpan = 5;
+                cell.className = "empty-state";
+                cell.textContent = error.message;
+
+                row.appendChild(cell);
+                crewTable.replaceChildren(row);
+            }
+        }
+
+        crewSearch.addEventListener("input", () => {
+            const searchTerm =
+                crewSearch.value.toLowerCase().trim();
+
+            const filteredCrew = crewRecords.filter((member) => {
+                return Object.values(member).some((value) =>
+                    String(value ?? "")
+                        .toLowerCase()
+                        .includes(searchTerm)
+                );
+            });
+
+            renderCrew(filteredCrew);
+        });
+
+        loadCrew();
+    </script>
+</body>
+</html>

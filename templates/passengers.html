@@ -1,0 +1,241 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="Manage passengers in CharterOps">
+    <title>Passengers | CharterOps</title>
+    <link
+        rel="stylesheet"
+        href="{{ url_for('static', filename='css/dashboard.css') }}"
+    >
+</head>
+<body>
+    <div class="app-layout">
+
+        <aside class="sidebar">
+            <div class="brand">
+                <div class="brand-icon">C</div>
+                <div>
+                    <h1>CharterOps</h1>
+                    <span>Flight Management</span>
+                </div>
+            </div>
+
+            <nav class="navigation">
+                <span class="nav-heading">WORKSPACE</span>
+
+                <a href="/" class="nav-link">
+                    <span class="nav-icon">▦</span>
+                    Dashboard
+                </a>
+
+                <span class="nav-heading">MANAGEMENT</span>
+
+                <a href="/flights" class="nav-link">
+                    <span class="nav-icon">✈</span>
+                    Flights
+                </a>
+                <a href="/airports" class="nav-link">
+                    <span class="nav-icon">⌖</span>
+                    Airports
+                </a>
+                <a href="/aircraft" class="nav-link">
+                    <span class="nav-icon">▤</span>
+                    Aircraft
+                </a>
+                <a href="/passengers" class="nav-link active">
+                    <span class="nav-icon">♙</span>
+                    Passengers
+                </a>
+                <a href="/crew" class="nav-link">
+                    <span class="nav-icon">♧</span>
+                    Crew
+                </a>
+                <a href="/bookings" class="nav-link">
+                    <span class="nav-icon">▣</span>
+                    Bookings
+                </a>
+                <a href="/assignments" class="nav-link">
+                    <span class="nav-icon">☷</span>
+                    Assignments
+                </a>
+
+                <span class="nav-heading">OPERATIONS</span>
+
+                <a href="/booking" class="nav-link">
+                    <span class="nav-icon">＋</span>
+                    Passenger Booking
+                </a>
+            </nav>
+
+            <div class="sidebar-footer">
+                <span class="status-indicator"></span>
+                System Online
+            </div>
+        </aside>
+
+        <main class="main-content">
+            <header class="topbar">
+                <div>
+                    <span class="breadcrumb">
+                        Workspace / Management / Passengers
+                    </span>
+                    <h2>Passenger Management</h2>
+                </div>
+            </header>
+
+            <section class="welcome-section">
+                <div>
+                    <h3>Passenger Directory</h3>
+                    <p>
+                        View and search passengers registered
+                        in your CharterOps system.
+                    </p>
+                </div>
+                <div class="welcome-icon">♙</div>
+            </section>
+
+            <section class="schedule-section">
+                <div class="section-heading">
+                    <div>
+                        <h3>Registered Passengers</h3>
+                        <p id="passenger-count">
+                            Loading passenger records...
+                        </p>
+                    </div>
+                </div>
+
+                <div class="airport-search">
+                    <input
+                        type="search"
+                        id="passenger-search"
+                        placeholder="Search by name, email, or phone..."
+                        aria-label="Search passengers"
+                    >
+                </div>
+
+                <div class="table-container">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>Passenger ID</th>
+                                <th>First Name</th>
+                                <th>Last Name</th>
+                                <th>Email</th>
+                                <th>Phone</th>
+                            </tr>
+                        </thead>
+                        <tbody id="passenger-table">
+                            <tr>
+                                <td colspan="5" class="empty-state">
+                                    Loading passenger records...
+                                </td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </section>
+
+            <footer class="page-footer">
+                <span>CharterOps Flight Management System</span>
+                <span>Passenger Directory</span>
+            </footer>
+        </main>
+    </div>
+
+    <script>
+        const passengerTable = document.getElementById("passenger-table");
+        const passengerCount = document.getElementById("passenger-count");
+        const passengerSearch = document.getElementById("passenger-search");
+
+        let passengerRecords = [];
+
+        function renderPassengers(records) {
+            passengerTable.replaceChildren();
+
+            passengerCount.textContent =
+                `${records.length} passenger record${records.length === 1 ? "" : "s"}`;
+
+            if (records.length === 0) {
+                const row = document.createElement("tr");
+                const cell = document.createElement("td");
+
+                cell.colSpan = 5;
+                cell.className = "empty-state";
+                cell.textContent = "No matching passengers found.";
+
+                row.appendChild(cell);
+                passengerTable.appendChild(row);
+                return;
+            }
+
+            records.forEach((passenger) => {
+                const row = document.createElement("tr");
+
+                const values = [
+                    passenger.PASSENGER_ID,
+                    passenger.FIRST_NAME,
+                    passenger.LAST_NAME,
+                    passenger.EMAIL,
+                    passenger.PHONE
+                ];
+
+                values.forEach((value) => {
+                    const cell = document.createElement("td");
+                    cell.textContent = value ?? "—";
+                    row.appendChild(cell);
+                });
+
+                passengerTable.appendChild(row);
+            });
+        }
+
+        async function loadPassengers() {
+            try {
+                const response = await fetch("/api/passengers");
+
+                if (!response.ok) {
+                    throw new Error("Unable to retrieve passenger records.");
+                }
+
+                passengerRecords = await response.json();
+                renderPassengers(passengerRecords);
+
+            } catch (error) {
+                passengerCount.textContent =
+                    "Unable to load passenger records.";
+
+                const row = document.createElement("tr");
+                const cell = document.createElement("td");
+
+                cell.colSpan = 5;
+                cell.className = "empty-state";
+                cell.textContent = error.message;
+
+                row.appendChild(cell);
+                passengerTable.replaceChildren(row);
+            }
+        }
+
+        passengerSearch.addEventListener("input", () => {
+            const searchTerm =
+                passengerSearch.value.toLowerCase().trim();
+
+            const filteredPassengers = passengerRecords.filter(
+                (passenger) => {
+                    return Object.values(passenger).some((value) =>
+                        String(value ?? "")
+                            .toLowerCase()
+                            .includes(searchTerm)
+                    );
+                }
+            );
+
+            renderPassengers(filteredPassengers);
+        });
+
+        loadPassengers();
+    </script>
+</body>
+</html>

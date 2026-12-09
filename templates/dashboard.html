@@ -1,0 +1,218 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="CharterOps flight operations dashboard">
+    <title>Dashboard | CharterOps</title>
+    <link
+        rel="stylesheet"
+        href="{{ url_for('static', filename='css/dashboard.css') }}"
+    >
+</head>
+<body>
+    <div class="app-layout">
+
+        <aside class="sidebar">
+            <div class="brand">
+                <div class="brand-icon">C</div>
+                <div>
+                    <h1>CharterOps</h1>
+                    <span>Flight Management</span>
+                </div>
+            </div>
+
+            <nav class="navigation">
+                <span class="nav-heading">WORKSPACE</span>
+
+                <a href="/" class="nav-link active">
+                    <span class="nav-icon">▦</span>
+                    Dashboard
+                </a>
+
+                <span class="nav-heading">MANAGEMENT</span>
+
+                <a href="/flights" class="nav-link">
+                    <span class="nav-icon">✈</span>
+                    Flights
+                </a>
+                <a href="/airports" class="nav-link">
+                    <span class="nav-icon">⌖</span>
+                    Airports
+                </a>
+                <a href="/aircraft" class="nav-link">
+                    <span class="nav-icon">▤</span>
+                    Aircraft
+                </a>
+                <a href="/passengers" class="nav-link">
+                    <span class="nav-icon">♙</span>
+                    Passengers
+                </a>
+                <a href="/crew" class="nav-link">
+                    <span class="nav-icon">♧</span>
+                    Crew
+                </a>
+                <a href="/bookings" class="nav-link">
+                    <span class="nav-icon">▣</span>
+                    Bookings
+                </a>
+                <a href="/assignments" class="nav-link">
+                    <span class="nav-icon">☷</span>
+                    Assignments
+                </a>
+
+                <span class="nav-heading">OPERATIONS</span>
+
+                <a href="/booking" class="nav-link">
+                    <span class="nav-icon">＋</span>
+                    Passenger Booking
+                </a>
+            </nav>
+
+            <div class="sidebar-footer">
+                <span class="status-indicator"></span>
+                System Online
+            </div>
+        </aside>
+
+        <main class="main-content">
+            <header class="topbar">
+                <div>
+                    <span class="breadcrumb">Workspace / Dashboard</span>
+                    <h2>Operations Overview</h2>
+                </div>
+
+                <a href="/booking" class="primary-button">
+                    + New Booking
+                </a>
+            </header>
+
+            <section class="welcome-section">
+                <div>
+                    <h3>Welcome to CharterOps</h3>
+                    <p>
+                        Monitor your charter operations and manage
+                        your flight network.
+                    </p>
+                </div>
+                <div class="welcome-icon">✈</div>
+            </section>
+
+            <section class="statistics-section">
+                <div class="section-heading">
+                    <div>
+                        <h3>Organization Overview</h3>
+                        <p>Current records across your operations</p>
+                    </div>
+                </div>
+
+                <div class="statistics-grid">
+                    <article class="stat-card">
+                        <div class="stat-icon blue">⌖</div>
+                        <span class="stat-label">Airports</span>
+                        <strong>{{ stats.airports }}</strong>
+                        <span class="stat-description">Registered locations</span>
+                    </article>
+
+                    <article class="stat-card">
+                        <div class="stat-icon purple">✈</div>
+                        <span class="stat-label">Aircraft</span>
+                        <strong>{{ stats.aircraft }}</strong>
+                        <span class="stat-description">Registered aircraft</span>
+                    </article>
+
+                    <article class="stat-card">
+                        <div class="stat-icon green">▤</div>
+                        <span class="stat-label">Flights</span>
+                        <strong>{{ stats.flights }}</strong>
+                        <span class="stat-description">Scheduled flights</span>
+                    </article>
+
+                    <article class="stat-card">
+                        <div class="stat-icon orange">♙</div>
+                        <span class="stat-label">Passengers</span>
+                        <strong>{{ stats.passengers }}</strong>
+                        <span class="stat-description">Registered passengers</span>
+                    </article>
+
+                    <article class="stat-card">
+                        <div class="stat-icon cyan">♧</div>
+                        <span class="stat-label">Crew Members</span>
+                        <strong>{{ stats.crew }}</strong>
+                        <span class="stat-description">Registered personnel</span>
+                    </article>
+
+                    <article class="stat-card">
+                        <div class="stat-icon pink">▣</div>
+                        <span class="stat-label">Bookings</span>
+                        <strong>{{ stats.bookings }}</strong>
+                        <span class="stat-description">Recorded reservations</span>
+                    </article>
+
+                    <article class="stat-card">
+                        <div class="stat-icon blue">▦</div>
+                        <span class="stat-label">Assignments</span>
+                        <strong>{{ stats.assignments }}</strong>
+                        <span class="stat-description">Crew flight assignments</span>
+                    </article>
+                </div>
+            </section>
+
+            <section class="schedule-section">
+                <div class="section-heading">
+                    <div>
+                        <h3>Flight Schedule</h3>
+                        <p>Upcoming departures and arrivals</p>
+                    </div>
+
+                    <a href="/flights" class="text-link">
+                        View All Flights →
+                    </a>
+                </div>
+
+                <div class="table-container">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>Flight</th>
+                                <th>Route</th>
+                                <th>Departure</th>
+                                <th>Arrival</th>
+                                <th>Aircraft</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for flight in flights %}
+                            <tr>
+                                <td class="flight-number">
+                                    {{ flight.FLIGHT_NUMBER }}
+                                </td>
+                                <td>
+                                    {{ flight.ORIGIN }}
+                                    <span class="route-arrow">→</span>
+                                    {{ flight.DESTINATION }}
+                                </td>
+                                <td>{{ flight.DEPARTURE_DATETIME.strftime('%b %d, %Y %I:%M %p') }}</td>
+                                <td>{{ flight.ARRIVAL_DATETIME.strftime('%b %d, %Y %I:%M %p') }}</td>
+                                <td>{{ flight.AIRCRAFT_TYPE }}</td>
+                            </tr>
+                            {% else %}
+                            <tr>
+                                <td colspan="5" class="empty-state">
+                                    No upcoming flights found.
+                                </td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </section>
+
+            <footer class="page-footer">
+                <span>CharterOps Flight Management System</span>
+                <span>Operations Dashboard</span>
+            </footer>
+        </main>
+    </div>
+</body>
+</html>

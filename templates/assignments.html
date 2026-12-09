@@ -1,0 +1,239 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="CharterOps crew flight assignments">
+    <title>Assignment Management | CharterOps</title>
+    <link
+        rel="stylesheet"
+        href="{{ url_for('static', filename='css/dashboard.css') }}"
+    >
+</head>
+<body>
+    <div class="app-layout">
+        <aside class="sidebar">
+            <div class="brand">
+                <div class="brand-icon">C</div>
+                <div>
+                    <h1>CharterOps</h1>
+                    <span>Flight Management</span>
+                </div>
+            </div>
+
+            <nav class="navigation">
+                <span class="nav-heading">WORKSPACE</span>
+
+                <a href="/" class="nav-link">
+                    <span class="nav-icon">▦</span>
+                    Dashboard
+                </a>
+
+                <span class="nav-heading">MANAGEMENT</span>
+
+                <a href="/flights" class="nav-link">
+                    <span class="nav-icon">✈</span>
+                    Flights
+                </a>
+                <a href="/airports" class="nav-link">
+                    <span class="nav-icon">⌖</span>
+                    Airports
+                </a>
+                <a href="/aircraft" class="nav-link">
+                    <span class="nav-icon">▤</span>
+                    Aircraft
+                </a>
+                <a href="/passengers" class="nav-link">
+                    <span class="nav-icon">♙</span>
+                    Passengers
+                </a>
+                <a href="/crew" class="nav-link">
+                    <span class="nav-icon">♧</span>
+                    Crew
+                </a>
+                <a href="/bookings" class="nav-link">
+                    <span class="nav-icon">▣</span>
+                    Bookings
+                </a>
+                <a href="/assignments" class="nav-link active">
+                    <span class="nav-icon">☷</span>
+                    Assignments
+                </a>
+
+                <span class="nav-heading">OPERATIONS</span>
+
+                <a href="/booking" class="nav-link">
+                    <span class="nav-icon">＋</span>
+                    Passenger Booking
+                </a>
+            </nav>
+
+            <div class="sidebar-footer">
+                <span class="status-indicator"></span>
+                System Online
+            </div>
+        </aside>
+
+        <main class="main-content">
+            <header class="topbar">
+                <div>
+                    <p class="breadcrumb">
+                        Workspace / Management / Assignments
+                    </p>
+                    <h2>Assignment Management</h2>
+                </div>
+            </header>
+
+            <section class="welcome-section">
+                <div>
+                    <h3>Crew Assignments</h3>
+                    <p>
+                        View and search crew members assigned
+                        to flights across your flight network.
+                    </p>
+                </div>
+                <div class="welcome-icon">☷</div>
+            </section>
+
+            <section class="schedule-section">
+                <div class="section-heading">
+                    <div>
+                        <h3>Registered Assignments</h3>
+                        <p id="assignment-count">
+                            Existing flight crew assignments
+                        </p>
+                    </div>
+                </div>
+
+                <div class="table-container">
+                    <div class="table-toolbar">
+                        <input
+                            type="search"
+                            id="assignment-search"
+                            placeholder="Search assignments..."
+                            aria-label="Search assignments"
+                        >
+                    </div>
+
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>Flight Number</th>
+                                <th>Crew Member</th>
+                                <th>Duty Role</th>
+                            </tr>
+                        </thead>
+                        <tbody id="assignment-table-body">
+                            <tr>
+                                <td colspan="3">Loading assignments...</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </section>
+
+            <footer class="page-footer">
+                <p>CharterOps Flight Operations System</p>
+            </footer>
+        </main>
+    </div>
+
+    <script>
+        const tableBody = document.getElementById(
+            "assignment-table-body"
+        );
+        const searchInput = document.getElementById(
+            "assignment-search"
+        );
+        const assignmentCount = document.getElementById(
+            "assignment-count"
+        );
+
+        let assignments = [];
+
+        function renderAssignments(data) {
+            tableBody.replaceChildren();
+
+            assignmentCount.textContent =
+                `${data.length} assignment(s) found`;
+
+            if (data.length === 0) {
+                const row = document.createElement("tr");
+                const cell = document.createElement("td");
+
+                cell.colSpan = 3;
+                cell.textContent = "No assignments found.";
+
+                row.appendChild(cell);
+                tableBody.appendChild(row);
+                return;
+            }
+
+            data.forEach((assignment) => {
+                const row = document.createElement("tr");
+
+                const values = [
+                    assignment.FLIGHT_NUMBER,
+                    assignment.CREW_MEMBER,
+                    assignment.DUTY_ROLE
+                ];
+
+                values.forEach((value) => {
+                    const cell = document.createElement("td");
+                    cell.textContent = value ?? "—";
+                    row.appendChild(cell);
+                });
+
+                tableBody.appendChild(row);
+            });
+        }
+
+        function filterAssignments() {
+            const query = searchInput.value.toLowerCase().trim();
+
+            const filtered = assignments.filter((assignment) => {
+                return Object.values(assignment).some((value) =>
+                    String(value ?? "").toLowerCase().includes(query)
+                );
+            });
+
+            renderAssignments(filtered);
+        }
+
+        async function loadAssignments() {
+            try {
+                const response = await fetch("/api/assignments");
+
+                if (!response.ok) {
+                    throw new Error("Unable to retrieve assignments.");
+                }
+
+                assignments = await response.json();
+                filterAssignments();
+            } catch (error) {
+                tableBody.replaceChildren();
+
+                const row = document.createElement("tr");
+                const cell = document.createElement("td");
+
+                cell.colSpan = 3;
+                cell.textContent = error.message;
+
+                row.appendChild(cell);
+                tableBody.appendChild(row);
+
+                assignmentCount.textContent =
+                    "Unable to load assignments";
+            }
+        }
+
+        searchInput.addEventListener(
+            "input",
+            filterAssignments
+        );
+
+        loadAssignments();
+    </script>
+</body>
+</html>

@@ -1,0 +1,239 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="Manage aircraft in CharterOps">
+    <title>Aircraft | CharterOps</title>
+    <link
+        rel="stylesheet"
+        href="{{ url_for('static', filename='css/dashboard.css') }}"
+    >
+</head>
+<body>
+    <div class="app-layout">
+
+        <aside class="sidebar">
+            <div class="brand">
+                <div class="brand-icon">C</div>
+                <div>
+                    <h1>CharterOps</h1>
+                    <span>Flight Management</span>
+                </div>
+            </div>
+
+            <nav class="navigation">
+                <span class="nav-heading">WORKSPACE</span>
+
+                <a href="/" class="nav-link">
+                    <span class="nav-icon">▦</span>
+                    Dashboard
+                </a>
+
+                <span class="nav-heading">MANAGEMENT</span>
+
+                <a href="/flights" class="nav-link">
+                    <span class="nav-icon">✈</span>
+                    Flights
+                </a>
+                <a href="/airports" class="nav-link">
+                    <span class="nav-icon">⌖</span>
+                    Airports
+                </a>
+                <a href="/aircraft" class="nav-link active">
+                    <span class="nav-icon">▤</span>
+                    Aircraft
+                </a>
+                <a href="/passengers" class="nav-link">
+                    <span class="nav-icon">♙</span>
+                    Passengers
+                </a>
+                <a href="/crew" class="nav-link">
+                    <span class="nav-icon">♧</span>
+                    Crew
+                </a>
+                <a href="/bookings" class="nav-link">
+                    <span class="nav-icon">▣</span>
+                    Bookings
+                </a>
+                <a href="/assignments" class="nav-link">
+                    <span class="nav-icon">☷</span>
+                    Assignments
+                </a>
+
+                <span class="nav-heading">OPERATIONS</span>
+
+                <a href="/booking" class="nav-link">
+                    <span class="nav-icon">＋</span>
+                    Passenger Booking
+                </a>
+            </nav>
+
+            <div class="sidebar-footer">
+                <span class="status-indicator"></span>
+                System Online
+            </div>
+        </aside>
+
+        <main class="main-content">
+            <header class="topbar">
+                <div>
+                    <span class="breadcrumb">
+                        Workspace / Management / Aircraft
+                    </span>
+                    <h2>Aircraft Management</h2>
+                </div>
+            </header>
+
+            <section class="welcome-section">
+                <div>
+                    <h3>Aircraft Directory</h3>
+                    <p>
+                        View and search the aircraft registered
+                        in your charter fleet.
+                    </p>
+                </div>
+                <div class="welcome-icon">✈</div>
+            </section>
+
+            <section class="schedule-section">
+                <div class="section-heading">
+                    <div>
+                        <h3>Registered Aircraft</h3>
+                        <p id="aircraft-count">
+                            Loading aircraft records...
+                        </p>
+                    </div>
+                </div>
+
+                <div class="airport-search">
+                    <input
+                        type="search"
+                        id="aircraft-search"
+                        placeholder="Search by tail number, type, or manufacturer..."
+                        aria-label="Search aircraft"
+                    >
+                </div>
+
+                <div class="table-container">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>Tail Number</th>
+                                <th>Aircraft Type</th>
+                                <th>Seat Capacity</th>
+                                <th>Manufacturer</th>
+                                <th>Model Year</th>
+                            </tr>
+                        </thead>
+                        <tbody id="aircraft-table">
+                            <tr>
+                                <td colspan="5" class="empty-state">
+                                    Loading aircraft records...
+                                </td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </section>
+
+            <footer class="page-footer">
+                <span>CharterOps Flight Management System</span>
+                <span>Aircraft Directory</span>
+            </footer>
+        </main>
+    </div>
+
+    <script>
+        const aircraftTable = document.getElementById("aircraft-table");
+        const aircraftCount = document.getElementById("aircraft-count");
+        const aircraftSearch = document.getElementById("aircraft-search");
+
+        let aircraftRecords = [];
+
+        function renderAircraft(records) {
+            aircraftTable.replaceChildren();
+
+            aircraftCount.textContent =
+                `${records.length} aircraft record${records.length === 1 ? "" : "s"}`;
+
+            if (records.length === 0) {
+                const row = document.createElement("tr");
+                const cell = document.createElement("td");
+
+                cell.colSpan = 5;
+                cell.className = "empty-state";
+                cell.textContent = "No matching aircraft found.";
+
+                row.appendChild(cell);
+                aircraftTable.appendChild(row);
+                return;
+            }
+
+            records.forEach((aircraft) => {
+                const row = document.createElement("tr");
+
+                const values = [
+                    aircraft.TAIL_NUMBER,
+                    aircraft.AIRCRAFT_TYPE,
+                    aircraft.SEAT_CAPACITY,
+                    aircraft.MANUFACTURER,
+                    aircraft.MODEL_YEAR
+                ];
+
+                values.forEach((value) => {
+                    const cell = document.createElement("td");
+                    cell.textContent = value ?? "—";
+                    row.appendChild(cell);
+                });
+
+                aircraftTable.appendChild(row);
+            });
+        }
+
+        async function loadAircraft() {
+            try {
+                const response = await fetch("/api/aircraft");
+
+                if (!response.ok) {
+                    throw new Error("Unable to retrieve aircraft records.");
+                }
+
+                aircraftRecords = await response.json();
+                renderAircraft(aircraftRecords);
+
+            } catch (error) {
+                aircraftCount.textContent =
+                    "Unable to load aircraft records.";
+
+                const row = document.createElement("tr");
+                const cell = document.createElement("td");
+
+                cell.colSpan = 5;
+                cell.className = "empty-state";
+                cell.textContent = error.message;
+
+                row.appendChild(cell);
+                aircraftTable.replaceChildren(row);
+            }
+        }
+
+        aircraftSearch.addEventListener("input", () => {
+            const searchTerm =
+                aircraftSearch.value.toLowerCase().trim();
+
+            const filteredAircraft = aircraftRecords.filter((aircraft) => {
+                return Object.values(aircraft).some((value) =>
+                    String(value ?? "")
+                        .toLowerCase()
+                        .includes(searchTerm)
+                );
+            });
+
+            renderAircraft(filteredAircraft);
+        });
+
+        loadAircraft();
+    </script>
+</body>
+</html>

@@ -1,0 +1,256 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="CharterOps flight management">
+    <title>Flights | CharterOps</title>
+    <link
+        rel="stylesheet"
+        href="{{ url_for('static', filename='css/dashboard.css') }}"
+    >
+</head>
+<body>
+    <div class="app-layout">
+
+        <aside class="sidebar">
+            <div class="brand">
+                <div class="brand-icon">C</div>
+                <div>
+                    <h1>CharterOps</h1>
+                    <span>Flight Management</span>
+                </div>
+            </div>
+
+            <nav class="navigation">
+                <span class="nav-heading">WORKSPACE</span>
+
+                <a href="/" class="nav-link">
+                    <span class="nav-icon">▦</span>
+                    Dashboard
+                </a>
+
+                <span class="nav-heading">MANAGEMENT</span>
+
+                <a href="/flights" class="nav-link active">
+                    <span class="nav-icon">✈</span>
+                    Flights
+                </a>
+                <a href="/airports" class="nav-link">
+                    <span class="nav-icon">⌖</span>
+                    Airports
+                </a>
+                <a href="/aircraft" class="nav-link">
+                    <span class="nav-icon">▤</span>
+                    Aircraft
+                </a>
+                <a href="/passengers" class="nav-link">
+                    <span class="nav-icon">♙</span>
+                    Passengers
+                </a>
+                <a href="/crew" class="nav-link">
+                    <span class="nav-icon">♧</span>
+                    Crew
+                </a>
+                <a href="/bookings" class="nav-link">
+                    <span class="nav-icon">▣</span>
+                    Bookings
+                </a>
+                <a href="/assignments" class="nav-link">
+                    <span class="nav-icon">☷</span>
+                    Assignments
+                </a>
+
+                <span class="nav-heading">OPERATIONS</span>
+
+                <a href="/booking" class="nav-link">
+                    <span class="nav-icon">＋</span>
+                    Passenger Booking
+                </a>
+            </nav>
+
+            <div class="sidebar-footer">
+                <span class="status-indicator"></span>
+                System Online
+            </div>
+        </aside>
+
+        <main class="main-content">
+            <header class="topbar">
+                <div>
+                    <span class="breadcrumb">
+                        Workspace / Management / Flights
+                    </span>
+                    <h2>Flight Management</h2>
+                </div>
+            </header>
+
+            <section class="welcome-section">
+                <div>
+                    <h3>Flight Directory</h3>
+                    <p>
+                        View and search scheduled flights,
+                        routes, departure times, and aircraft.
+                    </p>
+                </div>
+                <div class="welcome-icon">✈</div>
+            </section>
+
+            <section class="schedule-section">
+                <div class="section-heading">
+                    <div>
+                        <h3>Registered Flights</h3>
+                        <p id="flight-count">Loading flight records...</p>
+                    </div>
+                </div>
+
+                <div class="airport-search">
+                    <input
+                        type="search"
+                        id="flight-search"
+                        placeholder="Search by flight, airport, route, or aircraft..."
+                        aria-label="Search flights"
+                    >
+                </div>
+
+                <div class="table-container">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>Flight Number</th>
+                                <th>Origin</th>
+                                <th>Destination</th>
+                                <th>Departure</th>
+                                <th>Arrival</th>
+                                <th>Aircraft</th>
+                            </tr>
+                        </thead>
+                        <tbody id="flight-table">
+                            <tr>
+                                <td colspan="6" class="empty-state">
+                                    Loading flight records...
+                                </td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </section>
+
+            <footer class="page-footer">
+                <span>CharterOps Flight Management System</span>
+                <span>Flight Directory</span>
+            </footer>
+        </main>
+    </div>
+
+    <script>
+        const flightTable = document.getElementById("flight-table");
+        const flightCount = document.getElementById("flight-count");
+        const flightSearch = document.getElementById("flight-search");
+
+        let flights = [];
+
+        function formatDateTime(value) {
+            if (!value) {
+                return "—";
+            }
+
+            const date = new Date(value);
+
+            if (Number.isNaN(date.getTime())) {
+                return "—";
+            }
+
+            return date.toLocaleString("en-US", {
+                year: "numeric",
+                month: "short",
+                day: "numeric",
+                hour: "numeric",
+                minute: "2-digit"
+            });
+        }
+
+        function renderFlights(records) {
+            flightTable.replaceChildren();
+
+            flightCount.textContent =
+                `${records.length} flight record${records.length === 1 ? "" : "s"}`;
+
+            if (records.length === 0) {
+                const row = document.createElement("tr");
+                const cell = document.createElement("td");
+
+                cell.colSpan = 6;
+                cell.className = "empty-state";
+                cell.textContent = "No matching flights found.";
+
+                row.appendChild(cell);
+                flightTable.appendChild(row);
+                return;
+            }
+
+            records.forEach((flight) => {
+                const row = document.createElement("tr");
+
+                const values = [
+                    flight.FLIGHT_NUMBER,
+                    flight.ORIGIN,
+                    flight.DESTINATION,
+                    formatDateTime(flight.DEPARTURE_DATETIME),
+                    formatDateTime(flight.ARRIVAL_DATETIME),
+                    `${flight.TAIL_NUMBER} (${flight.AIRCRAFT_TYPE})`
+                ];
+
+                values.forEach((value) => {
+                    const cell = document.createElement("td");
+                    cell.textContent = value ?? "—";
+                    row.appendChild(cell);
+                });
+
+                flightTable.appendChild(row);
+            });
+        }
+
+        async function loadFlights() {
+            try {
+                const response = await fetch("/api/flights");
+
+                if (!response.ok) {
+                    throw new Error("Unable to retrieve flight records.");
+                }
+
+                flights = await response.json();
+                renderFlights(flights);
+
+            } catch (error) {
+                flightCount.textContent = "Unable to load flight records.";
+
+                const row = document.createElement("tr");
+                const cell = document.createElement("td");
+
+                cell.colSpan = 6;
+                cell.className = "empty-state";
+                cell.textContent = error.message;
+
+                row.appendChild(cell);
+                flightTable.replaceChildren(row);
+            }
+        }
+
+        flightSearch.addEventListener("input", () => {
+            const searchTerm = flightSearch.value.toLowerCase().trim();
+
+            const filteredFlights = flights.filter((flight) => {
+                return Object.values(flight).some((value) =>
+                    String(value ?? "").toLowerCase().includes(searchTerm)
+                );
+            });
+
+            renderFlights(filteredFlights);
+        });
+
+        loadFlights();
+    </script>
+</body>
+</html>

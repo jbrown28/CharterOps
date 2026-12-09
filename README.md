@@ -16,22 +16,38 @@ CharterOps is a Flask web application connected to a Microsoft SQL Server relati
 ## Project Structure
 
 ```text
-CSI3450-Group-I/
+CharterOps/
 ├── app.py
 ├── database.py
 ├── connection.py
 ├── requirements.txt
 ├── README.md
+├── .env.example
+├── .gitignore
 ├── database/
 │   ├── CharterOps.sql
 │   ├── CharterOps_sample_data.sql
 │   ├── CharterFlights.sql
 │   └── CharterFlights_root.sql
+├── templates/
+│   ├── dashboard.html
+│   ├── airports.html
+│   ├── aircraft.html
+│   ├── passengers.html
+│   ├── crew.html
+│   ├── bookings.html
+│   ├── flights.html
+│   ├── assignments.html
+│   └── booking.html
 └── static/
-    └── booking.html
+    ├── booking.html
+    └── css/
+        └── dashboard.css
 ```
 
 **Note:** `CharterFlights.sql` and `CharterFlights_root.sql` are legacy scripts from an earlier database design. They are not compatible with the current CharterOps application and should not be executed.
+
+The `.env` file contains local database credentials and is intentionally excluded from version control.
 
 ## Prerequisites
 
@@ -45,8 +61,8 @@ CSI3450-Group-I/
 ### 1. Clone the repository
 
 ```bash
-git clone https://github.com/tylerb-333/CSI3450-Group-I.git
-cd CSI3450-Group-I
+git clone https://github.com/jbrown28/CharterOps.git
+cd CharterOps
 ```
 
 ### 2. Create a Python virtual environment
@@ -113,7 +129,15 @@ DYLD_LIBRARY_PATH="$(brew --prefix openssl@3)/lib" python app.py
 
 Open the booking interface:
 
-http://127.0.0.1:5000/booking
+<http://127.0.0.1:5000/booking>
+
+By default, the application runs with Flask debug mode enabled for local development.
+
+To disable debug mode, set the `FLASK_DEBUG` environment variable to `false` before starting the application:
+
+```bash
+DYLD_LIBRARY_PATH="$(brew --prefix openssl@3)/lib" FLASK_DEBUG=false python app.py
+```
 
 ## Booking Flights
 
